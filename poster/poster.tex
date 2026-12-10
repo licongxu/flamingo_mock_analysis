@@ -1,0 +1,383 @@
+%!TEX TS-program = lualatex
+\documentclass[12pt]{article}
+
+% Exact A0 Portrait (841 mm x 1189 mm) — tailored for 100 x 140 cm portrait boards
+\usepackage[
+  paperwidth=841mm,
+  paperheight=1189mm,
+  margin=0mm
+]{geometry}
+
+\usepackage{fontspec}
+\usepackage{amsmath,amssymb}
+\usepackage{unicode-math}
+\usepackage{graphicx}
+\usepackage{xcolor}
+\usepackage{tikz}
+\usetikzlibrary{shadings,calc,positioning,backgrounds}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{fontawesome5}
+
+% Academic physics typography: TeX Gyre Pagella + Pagella Math + Heros UI labels
+\setmainfont{TeX Gyre Pagella}
+\setsansfont{TeX Gyre Heros}
+\setmathfont{texgyrepagella-math.otf}
+
+% Deep-Cosmos Academic Palette (Obsidian Navy + Luminous Cyan + Planck Gold)
+\definecolor{CosmosDark}{HTML}{071021}
+\definecolor{CosmosMid}{HTML}{102342}
+\definecolor{CosmosLight}{HTML}{18345E}
+\definecolor{CyanGlow}{HTML}{38BDF8}
+\definecolor{TealHi}{HTML}{0D7C8C}
+\definecolor{GoldGlow}{HTML}{E6A832}
+\definecolor{SciBlue}{HTML}{0055A4}
+\definecolor{PurpleHi}{HTML}{7B3294}
+\definecolor{AmberHi}{HTML}{C45500}
+\definecolor{CanvasBg}{HTML}{E8EEF5}
+\definecolor{PanelBorder}{HTML}{C6D3E1}
+\definecolor{EqBg}{HTML}{F2F6FB}
+\definecolor{WarmBg}{HTML}{FDF5EE}
+\definecolor{PurpleBg}{HTML}{F7EFFB}
+\definecolor{Ink}{HTML}{111A26}
+\definecolor{Muted}{HTML}{4A5B6E}
+
+\pagestyle{empty}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{0pt}
+\color{Ink}
+
+\newcommand{\dd}{\mathrm{d}}
+\newcommand{\psmall}{\fontsize{17.4}{22.4}\selectfont}
+
+% Structured Scientific Panel with dark obsidian header strip + glowing gold/cyan rule
+% #1=x_left, #2=y_top (mm down), #3=width, #4=height, #5=roman num, #6=title, #7=body
+\newcommand{\SciPanel}[7]{%
+  \fill[CosmosDark, opacity=0.06, rounded corners=4mm]
+    (#1mm + 1.8mm, -#2mm - 1.8mm) rectangle ++(#3mm, -#4mm);
+  \fill[white, rounded corners=4mm] (#1mm, -#2mm) rectangle ++(#3mm, -#4mm);
+  \draw[PanelBorder, line width=1.1pt, rounded corners=4mm] (#1mm, -#2mm) rectangle ++(#3mm, -#4mm);
+  \begin{scope}
+    \clip[rounded corners=4mm] (#1mm, -#2mm) rectangle ++(#3mm, -#4mm);
+    \shade[left color=CosmosDark, right color=CosmosMid]
+      (#1mm, -#2mm) rectangle ++(#3mm, -17mm);
+    \fill[GoldGlow] (#1mm, -#2mm - 16.0mm) rectangle ++(56mm, -1.2mm);
+    \fill[CyanGlow] (#1mm + 56mm, -#2mm - 16.0mm) rectangle ++(#3mm - 56mm, -1.2mm);
+  \end{scope}
+  \node[anchor=west, inner sep=0pt] at (#1mm + 8.5mm, -#2mm - 8.2mm) {%
+    {\sffamily\fontsize{23}{27}\selectfont\bfseries\color{GoldGlow}#5}\hspace{4.2mm}%
+    {\sffamily\fontsize{23}{27}\selectfont\bfseries\color{white}#6}%
+  };
+  \node[anchor=north west, inner sep=0pt] at (#1mm + 8.5mm, -#2mm - 20.6mm) {%
+    \begin{minipage}{\dimexpr#3mm-17mm\relax}#7\end{minipage}%
+  };
+}
+
+% Compact scannable bullet with optional accent color
+\newcommand{\tbullet}[2][SciBlue]{%
+  \par\vspace{2.0mm}%
+  \noindent\makebox[5.8mm][l]{\color{#1}\bfseries\raisebox{0.08ex}{\small$\blacktriangleright$}}%
+  \begin{minipage}[t]{\dimexpr\linewidth-5.8mm\relax}\raggedright #2\end{minipage}\par%
+}
+
+% Auto-height tinted callout box with crisp left accent bar (ZERO unnatural bottom whitespace!)
+% #1=total width, #2=bg color, #3=accent color, #4=content
+\newcommand{\CalloutBox}[4]{%
+  \begin{tikzpicture}
+    \node[anchor=north west, inner sep=0pt] (txt) at (7.0mm, -4.6mm) {%
+      \begin{minipage}{\dimexpr#1-11.5mm\relax}\raggedright #4\end{minipage}%
+    };
+    \path (#1, 0 |- txt.south) ++(0, -4.8mm) coordinate (br);
+    \begin{scope}[on background layer]
+      \fill[#2, rounded corners=2.5mm] (0, 0) rectangle (br);
+      \begin{scope}
+        \clip[rounded corners=2.5mm] (0, 0) rectangle (br);
+        \fill[#3] (0, 0) rectangle (2.8mm, 0 |- br);
+      \end{scope}
+    \end{scope}
+  \end{tikzpicture}%
+}
+
+% Executive Summary KPI Tile — spacious typography, vertically centered inside card
+% #1=x_left, #2=y_top, #3=width, #4=height, #5=accent, #6=tag, #7=headline, #8=bullet1, #9=bullet2
+\newcommand{\SummaryTile}[9]{%
+  \fill[CosmosDark, opacity=0.06, rounded corners=3.2mm]
+    (#1mm + 1.4mm, -#2mm - 1.4mm) rectangle ++(#3mm, -#4mm);
+  \fill[white, rounded corners=3.2mm] (#1mm, -#2mm) rectangle ++(#3mm, -#4mm);
+  \draw[PanelBorder, line width=1.0pt, rounded corners=3.2mm] (#1mm, -#2mm) rectangle ++(#3mm, -#4mm);
+  \begin{scope}
+    \clip[rounded corners=3.2mm] (#1mm, -#2mm) rectangle ++(#3mm, -#4mm);
+    \fill[#5] (#1mm, -#2mm) rectangle ++(#3mm, -2.8mm);
+  \end{scope}
+  \node[anchor=west, inner sep=0pt] at (#1mm + 6.0mm, -#2mm - 0.52*#4mm) {%
+    \begin{minipage}{\dimexpr#3mm-12mm\relax}\raggedright
+      {\sffamily\fontsize{13.0}{15}\selectfont\bfseries\color{#5}#6}\\[2.2mm]
+      {\sffamily\fontsize{21.5}{25}\selectfont\bfseries\color{CosmosDark}#7}\\[2.4mm]
+      {\fontsize{15.2}{21.5}\selectfont\color{Ink}%
+        \textbullet\;#8\\[1.4mm]
+        \textbullet\;#9}
+    \end{minipage}%
+  };
+}
+
+\begin{document}
+\noindent
+\begin{tikzpicture}[x=1mm, y=1mm]
+  % Full A0 Portrait Canvas: 841 x 1189 mm
+  \useasboundingbox (0,0) rectangle (841, -1189);
+  \fill[CanvasBg] (0,0) rectangle (841, -1189);
+
+  %============================================================================
+  % COSMIC OBSIDIAN HEADER BANNER (y = 0 .. 103.5 mm — tight, zero dead space!)
+  %============================================================================
+  \shade[left color=CosmosDark, right color=CosmosLight] (0, 0) rectangle (841, -100.5);
+  \begin{scope}
+    \clip (0, 0) rectangle (841, -100.5);
+    \foreach \r in {38, 66, 96, 130, 168} {
+      \draw[CyanGlow, opacity=0.07, line width=0.9pt] (565, -50) circle (\r mm);
+    }
+    \foreach \x in {0, 30, ..., 840} {
+      \draw[white, opacity=0.03, line width=0.4pt] (\x, 0) -- (\x, -100.5);
+    }
+    \foreach \y in {0, 25, ..., 100} {
+      \draw[white, opacity=0.03, line width=0.4pt] (0, -\y) -- (841, -\y);
+    }
+  \end{scope}
+  \fill[GoldGlow] (0, -100.5) rectangle (280, -103.5);
+  \fill[CyanGlow] (280, -100.5) rectangle (841, -103.5);
+
+  % Left Header Text — vertically centered cleanly inside 100.5 mm banner
+  \node[anchor=west, inner sep=0pt] at (22, -50.25) {%
+    \begin{minipage}{568mm}\raggedright
+      {\sffamily\fontsize{16.2}{19.5}\selectfont\bfseries\color{GoldGlow}%
+        COSMOGOLD 2026 \;\textbar\; PARIS \;\textbar\; THERMAL SUNYAEV--ZEL'DOVICH COSMOLOGY}\\[3.2mm]
+      {\sffamily\fontsize{42}{47.5}\selectfont\bfseries\spaceskip=0.28em plus 0.05em minus 0.02em\color{white}%
+        Towards a Joint Analysis of tSZ Cluster Counts\\
+        and the Masked Power Spectrum}\\[2.2mm]
+      {\fontsize{21}{24.5}\selectfont\itshape\color{CyanGlow!40!white}%
+        Opportunities and Limitations for Cosmology, Residual Foregrounds, and Baryonic Feedback}\\[3.2mm]
+      {\sffamily\fontsize{19.5}{23}\selectfont\color{white}%
+        \textbf{Licong Xu}$^{1,2}$\;(\texttt{lx256@cam.ac.uk}),\quad
+        \'I\~nigo Zubeldia$^{1,2,3}$,\quad
+        Boris Bolliet$^{2,4}$,\quad
+        Anthony Challinor$^{1,2,3}$}\\[1.0mm]
+      {\sffamily\fontsize{15.2}{18.5}\selectfont\color{PanelBorder}%
+        $^1$Institute of Astronomy \;\textbullet\;
+        $^2$Kavli Institute for Cosmology (KICC) \;\textbullet\;
+        $^3$DAMTP \;\textbullet\;
+        $^4$Cavendish Astrophysics, University of Cambridge}
+    \end{minipage}
+  };
+
+  % Right Official Institutional Logos Card (1: University of Cambridge, 2: IoA, 3: KICC)
+  \fill[white, rounded corners=4mm] (602, -8) rectangle (821, -92.5);
+  \draw[CyanGlow, line width=1.4pt, rounded corners=4mm] (602, -8) rectangle (821, -92.5);
+  \node[anchor=center] at (711.5, -24.5) {%
+    \includegraphics[width=170mm,height=23mm,keepaspectratio]{logos/cam_crest.pdf}%
+  };
+  \draw[PanelBorder, line width=0.9pt] (614, -40.5) -- (809, -40.5);
+  \node[anchor=center] at (662, -66.5) {%
+    \includegraphics[height=44mm,keepaspectratio]{logos/ioa.png}%
+  };
+  \draw[PanelBorder, line width=0.9pt] (711.5, -45) -- (711.5, -88);
+  \node[anchor=center] at (761, -66.5) {%
+    \includegraphics[height=44mm,keepaspectratio]{logos/kicc.png}%
+  };
+
+  %============================================================================
+  % EXECUTIVE SUMMARY RIBBON — AT A GLANCE (y = 109 .. 152 mm, h = 43 mm)
+  %============================================================================
+  \SummaryTile{16}{109}{197}{43}{SciBlue}{01 \;\textbullet\; JOINT FORMALISM}{Mask $q>5$ Clusters}%
+    {Split sky into CNC + masked $C_\ell^{yy}$}%
+    {$\sim 100\times$ lower trispectrum; zero cross-cov}
+  \SummaryTile{220}{109}{197}{43}{PurpleHi}{02 \;\textbullet\; SIGNAL-ONLY MCMC}{$3.2\times$ Tighter $S_8$}%
+    {$2.4\times$ $\Omega_{\mathrm{m}}$, $1.7\times$ $\sigma_8$ vs.\ CNC alone}%
+    {Unmasked $C_\ell^{yy}$ adds negligible gain}
+  \SummaryTile{424}{109}{197}{43}{AmberHi}{03 \;\textbullet\; WITH FOREGROUNDS}{$4.9\times$ Tighter $A_{\mathrm{CIB}}$}%
+    {CNC anchors cosmology ($\Delta\sigma_{S_8}\!\sim\!10\%$)}%
+    {Masked $C_\ell^{yy}$ pins $A_{\mathrm{IR}}$ ($2.2\times$), $A_{\mathrm{RS}}$ ($3.4\times$)}
+  \SummaryTile{628}{109}{197}{43}{TealHi}{04 \;\textbullet\; FLAMINGO FEEDBACK}{Unlocks AGN \& $M_\star$}%
+    {Masking reveals $>1\sigma$ feedback shifts}%
+    {\texttt{sciMMF} cuts CIB bias; HILC needs FG model}
+
+  %============================================================================
+  % SECTION I: JOINT HALO-MODEL FORMALISM & SELECTION-WEIGHTED MOMENTS
+  % y = 158 .. 378 mm (height = 220 mm)
+  %============================================================================
+  \SciPanel{16}{158}{809}{220}{I.}{Joint Halo-Model Formalism: Cluster Counts \& Masked tSZ Power Spectrum}{%
+    \begin{minipage}[t]{0.485\linewidth}\vspace{0pt}
+      \psmall
+      \tbullet[SciBlue]{\textbf{Motivation:} Compton-$y$, $y(\hat{\symbf{n}}) = (k_{\mathrm{B}}\sigma_{\mathrm{T}}/m_{\mathrm{e}}c^2)\int n_{\mathrm{e}} T_{\mathrm{e}}\,\dd s$ with $\Delta T_{\mathrm{CMB}}(\nu)/T_{\mathrm{CMB}} = g(\nu)\,y$, probes both detected clusters (CNC) and diffuse unresolved gas ($C_\ell^{yy}$).}
+      \tbullet[SciBlue]{\textbf{Self-consistent sky split ($q_{\mathrm{cat}}=5$):} Unified halo model (Tinker+08 HMF, Arnaud+10 GNFW, hydrostatic bias $1-b=0.709$, scatter $\sigma_{\ln Y}=0.173$).}
+      \vspace{2.8mm}
+      % Equation block 1: CNC + W_n (auto-sized height!)
+      \CalloutBox{382mm}{EqBg}{SciBlue}{%
+        \fontsize{16.2}{21}\selectfont
+        $\displaystyle \frac{\dd^2 N}{\dd z\,\dd q} = \int \dd\Omega_{\mathrm{mask}}\,\frac{\dd V}{\dd z\,\dd\Omega} \int \dd M\,\frac{\dd n_{\mathrm{h}}}{\dd M}\,P\left[q \mid \bar{q}_m(M,z,\hat{\symbf{n}})\right], \quad \bar{q}_m = \frac{\bar{y}_0(M,z)}{\sigma_{y_0}(\bar{\theta}_{500},\hat{\symbf{n}})}$ \hfill\textbf{\color{Muted}(1)}\\[2.6mm]
+        $\displaystyle W_n(M,z,\hat{\symbf{n}}) = \frac{1}{2\sqrt{2\pi}}\int_{-\infty}^{\infty} \dd u\,e^{-u^2/2}\,e^{n\sigma_{\ln Y}u}\,\mathrm{erfc}\left[\frac{\bar{q}_m(M,z,\hat{\symbf{n}})\,e^{\sigma_{\ln Y}u}-q_{\mathrm{cat}}}{\sqrt{2}}\right]$ \hfill\textbf{\color{Muted}(2)}%
+      }\\[2.6mm]
+      % Equation block 2: Masked 1h, 2h, Trispectrum, Covariance (auto-sized height!)
+      \CalloutBox{382mm}{EqBg}{CosmosMid}{%
+        \fontsize{15.8}{20.5}\selectfont
+        $\displaystyle C_\ell^{yy,\mathrm{1h,mask}} = \int \dd z\,\frac{\dd V}{\dd z\,\dd\Omega} \int \dd M\,\frac{\dd n_{\mathrm{h}}}{\dd M}\,|\bar{y}_\ell(M,z)|^2\,W_2(M,z)$ \hfill\textbf{\color{Muted}(3)}\\[2.0mm]
+        $\displaystyle C_\ell^{yy,\mathrm{2h,mask}} = \int \dd z\,\frac{\dd V}{\dd z\,\dd\Omega}\,P_{\mathrm{lin}}(k_\ell,z)\left[\int \dd M\,\frac{\dd n_{\mathrm{h}}}{\dd M}\,b_{\mathrm{h}}(M,z)\,\bar{y}_\ell(M,z)\,W_1(M,z)\right]^2$ \hfill\textbf{\color{Muted}(4)}\\[2.0mm]
+        $\displaystyle M_{bb'}^{yy,\mathrm{mask}} = \delta_{bb'}\,\frac{2\,(C_b^{yy,\mathrm{mask}})^2}{(2\ell_b+1)\,f_{\mathrm{sky}}\,\Delta\ell_b} + \frac{\bar{T}_{bb'}^{yy,\mathrm{mask}}}{4\pi f_{\mathrm{sky}}}, \quad T_{\ell\ell'}^{yy,\mathrm{mask}} = \int \dd z\,\frac{\dd V}{\dd z\,\dd\Omega} \int \dd M\,\frac{\dd n_{\mathrm{h}}}{\dd M}\,|\bar{y}_\ell|^2\,|\bar{y}_{\ell'}|^2\,W_4$ \hfill\textbf{\color{Muted}(5)}%
+      }
+      \vspace{1.2mm}
+      \tbullet[CosmosMid]{\textbf{Scatter--selection weights $W_n$:} Amplitude $y_\ell = \bar{y}_\ell e^{\sigma_{\ln Y}u}$ correlates with non-detection $\Rightarrow$ exact weights $W_2$ (1h), $W_1$ (2h), $W_4$ (trispectrum); unmasked limit ($q_{\mathrm{cat}}\to\infty$): $W_n\to e^{n^2\sigma_{\ln Y}^2/2}$; unresolved fraction $W_0 = 1-\hat{\chi}$.}
+    \end{minipage}%
+    \hfill%
+    \begin{minipage}[t]{0.495\linewidth}\vspace{0pt}
+      \centering
+      \includegraphics[width=\linewidth,height=168mm,keepaspectratio]{figs/fig1_schematic.pdf}\\[1.8mm]
+      \raggedright\fontsize{16.4}{21.2}\selectfont
+      \tbullet[SciBlue]{\textbf{Detected clusters ($q\ge 5$, lower right):} Binned $10\times 5$ CNC likelihood $N(z,q)$; masked within $\theta_{\mathrm{max}}=\max(4\theta_{500},2\theta_{\mathrm{FWHM}})$ ($0.25^\circ$ $C^2$ apodization).}
+      \tbullet[SciBlue]{\textbf{Unresolved diffuse field ($q<5$, upper right):} Masked Compton-$y$ power spectrum $D_\ell^{yy,\mathrm{mask}}$ recovered via \texttt{NaMaster} MASTER pseudo-$C_\ell$.}
+    \end{minipage}
+  }
+
+  %============================================================================
+  % SECTION II: HALO KERNELS, TRISPECTRUM SUPPRESSION & PROBE DECOUPLING
+  % y = 385 .. 609 mm (height = 224 mm)
+  %============================================================================
+  \SciPanel{16}{385}{809}{224}{II.}{Halo Mass--Redshift Kernels, Non-Gaussian Covariance Suppression \& Probe Decoupling}{%
+    \begin{minipage}[t]{0.525\linewidth}\vspace{0pt}
+      \centering
+      \includegraphics[width=\linewidth,height=148mm,keepaspectratio]{figs/fig2_kernels_and_variance.pdf}\\[1.8mm]
+      \raggedright\psmall
+      \tbullet[SciBlue]{\textbf{Redundant unmasked sky (Fig.\ 2a):} Normalized kernel $K_X = X^{-1}\partial^2 X/(\partial\ln z\,\partial\ln M)$ shows unmasked $C_\ell^{yy}$ ($\langle M_{500\mathrm{c}}\rangle\simeq 7.0\times 10^{14}\,M_\odot$, $\langle z\rangle\simeq 0.22$) strongly overlaps CNC ($6.1\times 10^{14}\,M_\odot$, $z\simeq 0.23$).}
+      \tbullet[SciBlue]{\textbf{Disjoint mass--$z$ reach:} Masking $q>5$ shifts $C_\ell^{yy}$ below $\bar{q}_m=5$ ($3.1\times 10^{14}\,M_\odot$, $z\simeq 0.35$) $\Rightarrow$ independent low-mass / higher-$z$ halo sample.}
+      \tbullet[SciBlue]{\textbf{Trispectrum collapse (Fig.\ 2b):} Removing rare massive clusters cuts non-Gaussian ratio $\sigma_\ell^{\mathrm{T}}/\sigma_\ell^{\mathrm{G}}$ by \textbf{$\sim 100\times$} at $\ell\lesssim 100$ (Gaussian-like).}
+    \end{minipage}%
+    \hfill%
+    \begin{minipage}[t]{0.455\linewidth}\vspace{0pt}
+      \centering
+      \includegraphics[width=\linewidth,height=148mm,keepaspectratio]{figs/fig3_corrmat.pdf}\\[1.8mm]
+      \raggedright\psmall
+      \tbullet[CosmosMid]{\textbf{Empirical test:} $10^3$ synthetic full-sky \texttt{JXPaint} + \texttt{cosmocnc} realizations (matched-filter $q_{\mathrm{obs}}\ge 5$ catalog + \texttt{NaMaster} bandpowers).}
+      \tbullet[CosmosMid]{\textbf{Unmasked sky (Fig.\ 3a):} Severe off-diagonal 1-halo trispectrum coupling across $\ell$ + $r\simeq 0.25$ cross-correlation with low-$z$ CNC ($z\lesssim 0.45$).}
+      \tbullet[CosmosMid]{\textbf{Masked sky (Fig.\ 3b):} Diagonalizes $D_\ell$ covariance \& erases CNC--$D_\ell$ cross-block $\Rightarrow$ validates independent likelihood $\ln\mathcal{L}_{\mathrm{joint}} = \ln\mathcal{L}_{\mathrm{CNC}} + \ln\mathcal{L}_{\mathrm{PS}}$.}
+    \end{minipage}
+  }
+
+  %============================================================================
+  % SECTION III: HALO-MODEL MCMC INFERENCE (PARAMETERS OF INTEREST ONLY)
+  % y = 616 .. 843 mm (height = 227 mm)
+  %============================================================================
+  \SciPanel{16}{616}{809}{227}{III.}{Halo-Model MCMC Inference: Cosmology vs.\ Residual Foregrounds (Parameters of Interest)}{%
+    \begin{minipage}[t]{0.63\linewidth}\vspace{0pt}
+      \centering
+      \includegraphics[width=\linewidth,height=171mm,keepaspectratio]{figs/fig4_mcmc_params_of_interest.pdf}\\[1.8mm]
+      \raggedright\fontsize{16.6}{21.5}\selectfont
+      \tbullet[PurpleHi]{\textbf{MCMC setup:} \texttt{Cobaya} + \texttt{hmfast}/\texttt{cosmopower} on \textit{Planck}-like mocks; truth $(\Omega_{\mathrm{m}},\sigma_8,S_8)=(0.310,0.780,0.792)$, $A_X=1$; prior-driven parameters omitted.}
+      \tbullet[PurpleHi]{\textbf{Joint likelihood:} $10\times 5$ binned Poisson CNC + 18-bin Hartlap-corrected Gaussian $D_\ell$ covariance; foreground templates $\symbf{D}=\symbf{D}^{\mathrm{tSZ}}+\sum_X A_X\symbf{D}^X$ (\textit{Planck} 2015 CIB/IR/RS).}
+    \end{minipage}%
+    \hfill%
+    \begin{minipage}[t]{0.35\linewidth}\vspace{0pt}
+      \centering
+      {\sffamily\fontsize{14.8}{20.5}\selectfont
+      \setlength{\tabcolsep}{2.2pt}
+      \renewcommand{\arraystretch}{1.30}
+      \begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lccc@{}}
+        \toprule
+        \textbf{Signal only} & $\Omega_{\mathrm{m}}$ & $\sigma_8$ & $S_8$ \\
+        \midrule
+        CNC alone & $0.304\pm 0.017$ & $0.791\pm 0.022$ & $0.795\pm 0.029$ \\
+        CNC$+$unmask & $0.301\pm 0.015$ & $0.791\pm 0.020$ & $0.791\pm 0.029$ \\
+        \textbf{\color{PurpleHi}CNC$+$mask} & $\mathbf{0.307\pm 0.007}$ & $\mathbf{0.791\pm 0.013}$ & $\mathbf{0.799\pm 0.009}$ \\
+        \midrule
+        \textbf{Signal $+$ FG} & $A_{\mathrm{CIB}}$ & $A_{\mathrm{IR}}$ & $A_{\mathrm{RS}}$ \\
+        \midrule
+        CNC$+$unmask & $1.01\pm 0.097$ & $0.975\pm 0.073$ & $1.00\pm 0.368$ \\
+        \textbf{\color{PurpleHi}CNC$+$mask} & $\mathbf{1.00\pm 0.020}$ & $\mathbf{0.942\pm 0.033}$ & $\mathbf{1.08\pm 0.107}$ \\
+        \bottomrule
+      \end{tabular*}}\\[4.5mm]
+      \CalloutBox{277mm}{PurpleBg}{PurpleHi}{%
+        \fontsize{17.2}{22.5}\selectfont
+        {\sffamily\bfseries\color{PurpleHi}Signal-Only Regime (Fig.\ 4a)}
+        \tbullet[PurpleHi]{\textbf{Disjoint halos + Gaussianized cov:} Tightens $(\Omega_{\mathrm{m}},\sigma_8,S_8)$ by \textbf{2.4$\times$}, \textbf{1.7$\times$}, \textbf{3.2$\times$} vs.\ CNC alone.}
+        \tbullet[PurpleHi]{\textbf{Unmasked PS:} Negligible gain ($\sigma_{S_8}$ stays $0.029$).}%
+      }\\[3.8mm]
+      \CalloutBox{277mm}{WarmBg}{AmberHi}{%
+        \fontsize{17.2}{22.5}\selectfont
+        {\sffamily\bfseries\color{AmberHi}Residual FG Marginalization (Fig.\ 4b--c)}
+        \tbullet[AmberHi]{\textbf{Cosmology:} Uncorrelated FGs survive masking (higher FG/tSZ) $\Rightarrow$ \textbf{CNC anchors cosmology} ($\Delta\sigma_{S_8}\!\sim\!10\%$).}
+        \tbullet[AmberHi]{\textbf{Foregrounds:} Masked $C_\ell^{yy}$ tightens $(A_{\mathrm{CIB}},A_{\mathrm{IR}},A_{\mathrm{RS}})$ by \textbf{4.9$\times$, 2.2$\times$, 3.4$\times$} vs.\ unmasked.}%
+      }
+    \end{minipage}
+  }
+
+  %============================================================================
+  % SECTION IV: END-TO-END FLAMINGO HYDRODYNAMICAL MOCKS
+  % y = 850 .. 1138 mm (height = 288 mm)
+  %============================================================================
+  \SciPanel{16}{850}{809}{288}{IV.}{End-to-End FLAMINGO Hydrodynamical Mocks: Baryonic Feedback, Correlated CIB \& HILC}{%
+    % Full-width story-framing bar
+    \begin{tikzpicture}
+      \fill[CosmosDark, rounded corners=2.2mm] (0, 0) rectangle (792mm, -15.5mm);
+      \fill[TealHi] (0, 0) rectangle (3.5mm, -15.5mm);
+      \node[anchor=west, inner sep=0pt] at (8mm, -7.75mm) {%
+        \begin{minipage}{778mm}\raggedright
+          {\sffamily\fontsize{15.5}{19}\selectfont\color{white}%
+            \textbf{\color{GoldGlow}Goal \& Pipeline:}\;
+            With CNC anchoring cosmology under FGs, test \textbf{baryonic feedback} \& \textbf{realistic correlated CIB} at fixed D3A cosmology on full-sky \texttt{FLAMINGO L1\_m9} ($6$ \textit{Planck} HFI bands, $100\text{--}857\,\mathrm{GHz}$) via blind \texttt{SZiFi} \textbf{sciMMF} ($768$ tiles, $q_{\mathrm{opt}}>5$) + \texttt{pyILC} \textbf{HILC} ($r_1\!\times\!r_2$).}
+        \end{minipage}
+      };
+    \end{tikzpicture}\\[3.2mm]
+    % Left column: Noiseless truth feedback separation + auto-height callout
+    \begin{minipage}[t]{0.51\linewidth}\vspace{0pt}
+      \centering
+      \includegraphics[width=\linewidth,height=168mm,keepaspectratio]{../slides/figs/slide2_feedback_truth.pdf}\\[4.5mm]
+      \CalloutBox{403mm}{EqBg}{SciBlue}{%
+        \fontsize{17.4}{22.8}\selectfont
+        {\sffamily\bfseries\color{SciBlue}Noiseless Compton-$y$: Pure Baryonic-Feedback Sensitivity}
+        \tbullet[SciBlue]{\textbf{Why mask?} Unmasked trispectrum variance (grey) hides feedback; masking $q>5$ shrinks error band (blue) to expose $>1\sigma$ shifts.}
+        \tbullet[SciBlue]{\textbf{$f_{\mathrm{gas}}-8\sigma$ (stronger AGN):} Gas ejection cuts high-$\ell$ power \& boosts low-$\ell$ via extended pressure + fewer masked clusters.}
+        \tbullet[SciBlue]{\textbf{$M_\star-1\sigma$ ($-0.14\,\mathrm{dex}$ SMF, fixed $f_{\mathrm{gas}}$):} More hot ICM gas $\Rightarrow$ flat \textbf{$+4\%$ boost} ($>1\sigma$ across all $\ell$ after masking).}%
+      }
+    \end{minipage}%
+    \hfill%
+    % Right column: End-to-end sciMMF counts + HILC CIB/FG systematics
+    \begin{minipage}[t]{0.47\linewidth}\vspace{0pt}
+      \centering
+      \includegraphics[width=\linewidth,height=84mm,keepaspectratio]{figs/fig5_flamingo_cnc.pdf}\\[1.5mm]
+      \raggedright\fontsize{16.0}{20.5}\selectfont
+      \tbullet[TealHi]{\textbf{Correlated-CIB test (top left):} CIB-deprojected \textbf{sciMMF} cuts CIB-randomization count shift from \textbf{$+20\%$ (iMMF)} $\to$ \textbf{$+4\%$}.}
+      \tbullet[TealHi]{\textbf{Blind feedback counts (top right):} \texttt{sciMMF} ($5\!<\!q_{\mathrm{opt}}\!<\!40$) recovers \textbf{$-14\%$} ($f_{\mathrm{gas}}-8\sigma$: $2453$) \& \textbf{$+5\%$} ($M_\star-1\sigma$: $2996$) vs.\ fiducial ($2857$).}
+      \vspace{2.5mm}
+      \centering
+      \includegraphics[width=\linewidth,height=90mm,keepaspectratio]{figs/fig8_hilc_summary_wide.pdf}\\[1.5mm]
+      \raggedright\fontsize{16.0}{20.5}\selectfont
+      \tbullet[AmberHi]{\textbf{Cluster-correlated CIB (bottom left):} Without deprojection, masking drops $|D_\ell^{\mathrm{res,CIB}}|$ to \textbf{$59\%$} ($\ell\simeq 90$); fiducial CIB deproj.\ ($\beta_{\mathrm{CIB}}=1.65$, $T_{\mathrm{d}}=35.14\,\mathrm{K}$) stabilizes CIB under masking.}
+      \tbullet[AmberHi]{\textbf{HILC FG caveat (bottom right):} Fiducial CIB deproj.\ adds only \textbf{$+8\text{--}14\%$} error (vs.\ \textbf{$5\text{--}6\times$} for $\mathrm{CIB}+\delta\beta+\delta T$), yet FG bias remains \textbf{$\gtrsim\sigma_{\mathrm{stat}}$} $\Rightarrow$ accurate FG modeling essential.}
+    \end{minipage}
+  }
+
+  %============================================================================
+  % COSMIC OBSIDIAN FOOTER (y = 1144 .. 1189 mm, h = 45 mm)
+  %============================================================================
+  \shade[left color=CosmosDark, right color=CosmosMid] (0, -1144) rectangle (841, -1189);
+  \fill[GoldGlow] (0, -1144) rectangle (280, -1146.8);
+  \fill[CyanGlow] (280, -1144) rectangle (841, -1146.8);
+
+  \node[anchor=west, inner sep=0pt] at (22, -1167.5) {%
+    \begin{minipage}{590mm}\raggedright
+      {\sffamily\fontsize{16.2}{19.5}\selectfont\bfseries\color{GoldGlow}TAKEAWAYS}\\[1.2mm]
+      {\fontsize{16.2}{20.8}\selectfont\color{white}%
+        \textbf{\color{CyanGlow}(1)} Masking $q>5$ clusters collapses the 1h trispectrum \& decouples $C_\ell^{yy,\mathrm{mask}}$ from CNC (\textbf{3.2$\times$ tighter $S_8$} without FGs).\\[0.5mm]
+        \textbf{\color{CyanGlow}(2)} Under free FGs, \textbf{CNC anchors cosmology} while masked $C_\ell^{yy}$ pins residual FGs (\textbf{4.9$\times$ tighter $A_{\mathrm{CIB}}$}); at fixed cosmology, masking unlocks \textbf{baryonic feedback} (accurate FG modeling essential).}
+    \end{minipage}
+  };
+
+  \node[anchor=east, inner sep=0pt] at (819, -1167.5) {%
+    \begin{minipage}{205mm}\raggedleft
+      {\sffamily\fontsize{15.5}{20.5}\selectfont\color{CyanGlow!40!white}%
+        \faGithub\;\;\texttt{licongxu/flamingo\_mock\_analysis}\\[0.6mm]
+        \faGithub\;\;\texttt{licongxu/JXPaint}\\[0.6mm]
+        \faEnvelope\;\;\texttt{lx256@cam.ac.uk}\\[0.4mm]
+        {\fontsize{13.0}{15.5}\selectfont\color{PanelBorder}CSC--Cambridge \& STFC funded}}
+    \end{minipage}
+  };
+
+\end{tikzpicture}
+\end{document}
