@@ -818,34 +818,46 @@ def make_flamingo_feedback() -> None:
     )
     save_both(fig, SLIDE_FIGS / "slide2_feedback_truth.pdf")
 
-    # --- SLIDE 2 COMPACT HILC CAVEAT (single panel: fgas-8sigma ell>=60) ---
+    # --- SLIDE 2 COMPACT HILC CAVEAT (single panel: fgas-8sigma ell>=60, clean 1-sigma vs FG bias) ---
     set_style(13.5)
     fig, ax = plt.subplots(figsize=(5.3, 3.6), layout="constrained")
     _, r_q5, _, _ = _hilc_truth("fgas-8sigma", "masked")
     d_q5 = r_q5 / dl_fid_q5 - 1.0
     sel = ell >= 60.0
     es = ell[sel]
-    ax.fill_between(es, -rel_hilc_mom[sel], rel_hilc_mom[sel], color=C_GOLD, alpha=0.35, edgecolor=C_GOLD, lw=1.0, zorder=1)
-    ax.fill_between(es, -rel_hilc_cib[sel], rel_hilc_cib[sel], color=C_ORANGE, alpha=0.35, edgecolor=C_ORANGE, lw=1.0, zorder=2)
-    ax.fill_between(es, -rel_hilc_nd[sel], rel_hilc_nd[sel], color=C_BLUE_LIGHT, alpha=0.45, edgecolor=C_BLUE, lw=1.0, zorder=3)
-    ax.axhline(0.0, color="k", lw=1.0, zorder=4)
-    ax.semilogx(es, d_q5[sel], color=C_BLUE, marker="o", ms=5.0, lw=2.5, label=r"Truth $\Delta D_\ell^{yy}$ ($q>5$)", zorder=10)
-    for deproj, col, mk, ls, lab in [
-        ("deproj_cib", C_ORANGE, "s", "--", r"CIB-deproj.\ FG bias"),
-        ("deproj_moments", C_GOLD, "D", ":", r"CIB+$\delta\beta$+$\delta T$ ($5$--$6\times$ noise)"),
-    ]:
-        _, dl_rec = _hilc_p18("fgas-8sigma", deproj, "masked")
-        frac = (dl_rec - r_q5) / dl_fid_q5
-        ax.semilogx(es, frac[sel], color=col, marker=mk, ms=4.5, lw=1.9, ls=ls, label=lab, zorder=7)
-    ax.set_xlim(62.0, 960.0)
+    ax.fill_between(
+        es, -rel_hilc_cib[sel], rel_hilc_cib[sel],
+        color="#CFD8E3", alpha=0.75, edgecolor="#5A6B7C", lw=1.0,
+        label=r"ILC $\pm 1\sigma$ error", zorder=2,
+    )
+    ax.axhline(0.0, color="k", lw=1.0, zorder=3)
+    ax.semilogx(es, d_q5[sel], color=C_BLUE, marker="o", ms=5.0, lw=2.5, label=r"Truth feedback ($q>5$)", zorder=10)
+    _, dl_rec = _hilc_p18("fgas-8sigma", "deproj_cib", "masked")
+    frac = (dl_rec - r_q5) / dl_fid_q5
+    ax.semilogx(es, frac[sel], color="#8C2D19", marker="s", ms=4.8, lw=2.1, ls="--", label=r"ILC foreground residuals", zorder=7)
+    ax.set_xlim(float(es[0]), float(es[-1]))
     ax.set_ylim(-0.32, 0.32)
     ax.set_yticks([-0.3, -0.2, -0.1, 0.0, 0.1, 0.2, 0.3])
+    ax.annotate(
+        r"\textbf{True feedback signal}",
+        xy=(152.5, 0.075), xytext=(215.0, 0.215),
+        color=C_BLUE, fontsize=11.0, ha="left", va="center",
+        arrowprops=dict(arrowstyle="->", color=C_BLUE, lw=1.6, shrinkA=2, shrinkB=4),
+        zorder=12,
+    )
+    ax.annotate(
+        r"\textbf{Foreground residuals}",
+        xy=(257.5, -0.125), xytext=(175.0, -0.245),
+        color="#8C2D19", fontsize=11.0, ha="left", va="center",
+        arrowprops=dict(arrowstyle="->", color="#8C2D19", lw=1.6, shrinkA=2, shrinkB=4),
+        zorder=12,
+    )
     ax.set_xlabel(r"Multipole $\ell$")
-    ax.set_ylabel(r"Frac.\ diff.\ / FG bias")
-    ax.set_title(r"HILC ($q>5$, $f_{\mathrm{gas}}-8\sigma$): FG Caveat", fontweight="bold", pad=6)
+    ax.set_ylabel(r"$\Delta D_\ell^{yy} / D_\ell^{yy,\mathrm{fid}}$")
+    ax.set_title(r"Foreground Residuals vs.\ Statistical Error", fontweight="bold", pad=6)
     fig.legend(
         loc="outside lower center", ncol=2, frameon=False, fontsize=10.5,
-        columnspacing=0.9, handletextpad=0.4,
+        columnspacing=1.0, handletextpad=0.45,
     )
     save_both(fig, SLIDE_FIGS / "slide2_hilc_caveat.pdf")
 
@@ -911,6 +923,64 @@ def make_flamingo_feedback() -> None:
     save_both(fig, POSTER_FIGS / "fig8_hilc_summary_wide.pdf")
 
 
+def make_slide2_planck_vs_flamingo() -> None:
+    """Compact Slide 2 comparison: FLAMINGO (total & q>6) vs Planck data (Bolliet+18, Rotti+21)."""
+    ps_dir = SZIFI_ROOT / "L1_m9" / "ps_masked_scimmf"
+    full_18 = Path("/scratch/scratch-lxu/flamingo_repo/data_paper/binned_bandpowers/Dl_yy_L1_m9_fullsky_binned_18.txt")
+    full_log = Path(
+        "/scratch/scratch-lxu/flamingo_repo/data_paper/binned_bandpowers"
+        "/Dl_yy_L1_m9_fiducial_fullsky_logbins_dln0p4_lmax10000_pixwin_deconvolved.txt"
+    )
+    toposz = Path("/scratch/scratch-lxu/flamingo_repo/ref_package/TopoSZ/fig12 data")
+    planck_b18 = toposz / "planck_sz_1712_00788v1.txt"
+    planck_r21 = toposz / (
+        "szpowespectrum_measurement_urc_snr6_p18cmb_bf_fg_from_TSZ+P18_"
+        "l_clyy_sigclyy_cib_ir_rs_cn.txt"
+    )
+
+    def _load(path: Path) -> tuple[np.ndarray, np.ndarray]:
+        arr = np.loadtxt(path)
+        return arr[:, 0], arr[:, 1]
+
+    def _hybrid(p18: Path, plog: Path) -> tuple[np.ndarray, np.ndarray]:
+        e18, d18 = _load(p18)
+        elog, dlog = _load(plog)
+        high = elog > 959.5
+        return np.concatenate([e18, elog[high]]), np.concatenate([d18, dlog[high]])
+
+    ell_full, dl_full = _hybrid(full_18, full_log)
+    ell_q6, dl_q6 = _hybrid(
+        ps_dir / "Dl_yy_L1_m9_masked_qgt6_scimmf_binned_18.txt",
+        ps_dir / "Dl_yy_L1_m9_masked_qgt6_scimmf_logbins_dln0p4_lmax10000.txt",
+    )
+    arr_b = np.loadtxt(planck_b18)[:18]
+    arr_r = np.loadtxt(planck_r21)[:18]
+
+    set_style(13.5)
+    fig, ax = plt.subplots(figsize=(4.9, 4.15), layout="constrained")
+    ax.loglog(ell_full, dl_full, color=C_BLUE, lw=2.5, label=r"FLAMINGO (total)", zorder=3)
+    ax.loglog(ell_q6, dl_q6, color=C_ORANGE, ls="--", lw=2.4, label=r"FLAMINGO ($q>6$)", zorder=3)
+    ax.errorbar(
+        arr_b[:, 0], arr_b[:, 1], yerr=arr_b[:, 2],
+        fmt="o", mfc="white", mec=C_BLUE, ecolor=C_BLUE,
+        capsize=2.5, elinewidth=1.2, ms=4.8, label=r"\textit{Planck} total (Bolliet+18)", zorder=5,
+    )
+    ax.errorbar(
+        arr_r[:, 0], arr_r[:, 1], yerr=arr_r[:, 2],
+        fmt="s", mfc="white", mec=C_ORANGE, ecolor=C_ORANGE,
+        capsize=2.5, elinewidth=1.2, ms=4.6, label=r"\textit{Planck} $q>6$ (Rotti+21)", zorder=5,
+    )
+    x_lo = min(float(ell_full[0]), float(arr_b[0, 0]), float(arr_r[0, 0]))
+    x_hi = max(float(ell_full[-1]), float(ell_q6[-1]))
+    ax.set_xlim(x_lo, x_hi)
+    ax.set_ylim(5.0e-3, 3.0)
+    ax.set_xlabel(r"Multipole $\ell$")
+    ax.set_ylabel(r"$10^{12}\,D_\ell^{yy}$")
+    ax.set_title(r"FLAMINGO vs.\ \textit{Planck} Data", fontweight="bold", pad=6)
+    ax.legend(frameon=False, loc="lower right", fontsize=10.2, handlelength=1.8, labelspacing=0.35)
+    save_both(fig, SLIDE_FIGS / "slide2_planck_vs_flamingo.pdf")
+
+
 def main() -> None:
     copy_schematic()
     make_kernels_and_variance()
@@ -919,6 +989,7 @@ def main() -> None:
     make_flamingo_cnc()
     make_flamingo_hilc_cib()
     make_flamingo_feedback()
+    make_slide2_planck_vs_flamingo()
     print("All poster and slide figures generated successfully!")
 
 

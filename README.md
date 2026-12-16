@@ -1,9 +1,8 @@
 # Towards a Joint Analysis of tSZ Cluster Counts and the Masked Power Spectrum
 
-**Licong Xu** ([lx256@cam.ac.uk](mailto:lx256@cam.ac.uk)), Íñigo Zubeldia, Boris Bolliet, and Anthony Challinor.
-Institute of Astronomy, Kavli Institute for Cosmology, DAMTP, and Cavendish Astrophysics, University of Cambridge.
+Galaxy-cluster surveys and diffuse Compton-\(y\) maps both carry cosmological information from the thermal Sunyaev–Zel'dovich (tSZ) effect, but they emphasize different halo populations and sample-variance regimes. Here we treat them as complementary probes in a single pipeline: clusters detected above a fixed signal-to-noise cutoff \(q = 5\) define the number-count sample and are masked from the sky used to measure the tSZ power spectrum. The remaining masked map is sourced mainly by lower-mass, higher-redshift halos than the catalogue, which weakens the one-halo covariance with counts and changes what the joint likelihood constrains relative to counts or an unmasked spectrum alone.
 
-The thermal Sunyaev–Zel'dovich (tSZ) signal carries cosmological information both in individually detected clusters and in the unresolved pressure field. This work develops a joint analysis of cluster number counts and the tSZ power spectrum after resolved clusters are masked. A common signal-to-noise threshold, \(q = 5\), assigns detected clusters to the counts and removes them from the Compton-\(y\) map. The masked spectrum is then sourced by a lower-mass, higher-redshift halo population than the counts.
+This repository implements that programme on *Planck*-like mock skies: separate multi-frequency components from FLAMINGO lightcones, cluster catalogues from SZiFi (spectrally constrained matched filtering), Compton-\(y\) reconstruction via harmonic internal linear combination, and forecasting code for the joint counts-plus-spectrum analysis. Large HEALPix products live on disk; they are not versioned in git.
 
 Manuscript, in preparation: [PDF](paper/Xu_et_al_tSZ_joint_analysis_in_prep.pdf).
 
