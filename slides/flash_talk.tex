@@ -14,26 +14,23 @@
 \usepackage{graphicx}
 \usepackage{xcolor}
 \usepackage{tikz}
-\usetikzlibrary{shadings}
 \usepackage{fontawesome5}
 
-\setmainfont{TeX Gyre Pagella}
+% Classic academic typography pairing: clean Helvetica-metric titles + Latin Modern body & math
+\setmainfont{Latin Modern Roman}
 \setsansfont{TeX Gyre Heros}
-\setmathfont{texgyrepagella-math.otf}
+\setmathfont{latinmodern-math.otf}
 
-% Matching Deep-Cosmos Academic Palette (exact match to A0 poster)
-\definecolor{CosmosDark}{HTML}{071021}
-\definecolor{CosmosMid}{HTML}{102342}
-\definecolor{CosmosLight}{HTML}{18345E}
-\definecolor{CyanGlow}{HTML}{38BDF8}
-\definecolor{GoldGlow}{HTML}{E6A832}
-\definecolor{SciBlue}{HTML}{0055A4}
-\definecolor{AmberHi}{HTML}{C45500}
-\definecolor{RuleCol}{HTML}{CFD9E4}
-\definecolor{SoftTint}{HTML}{F2F6FB}
-\definecolor{WarmTint}{HTML}{FDF5EE}
-\definecolor{Ink}{HTML}{111A26}
-\definecolor{Muted}{HTML}{4A5B6E}
+% Restrained Observatory / Cluster Cosmology Palette
+\definecolor{NavyInk}{HTML}{12284B}
+\definecolor{AccentBlue}{HTML}{1D4E89}
+\definecolor{CaveatRust}{HTML}{8C2D19}
+\definecolor{Ink}{HTML}{1C2127}
+\definecolor{Muted}{HTML}{55606E}
+\definecolor{RuleCol}{HTML}{CFD6DF}
+\definecolor{SkyBorder}{HTML}{3B526E}
+\definecolor{SkySub}{HTML}{C9D5E3}
+\definecolor{SkyGold}{HTML}{E5BE67}
 
 \pagestyle{empty}
 \setlength{\parindent}{0pt}
@@ -48,83 +45,82 @@
 \noindent
 \begin{tikzpicture}[x=1mm, y=1mm]
   \useasboundingbox (0,0) rectangle (160, -90);
-  \fill[white] (0,0) rectangle (160, -90);
 
-  % Cosmic Obsidian Gradient Header (y = 0 .. 14.5 mm)
-  \shade[left color=CosmosDark, right color=CosmosLight] (0, 0) rectangle (160, -14.5);
-  \begin{scope}
-    \clip (0, 0) rectangle (160, -14.5);
-    \foreach \r in {10, 18, 26, 35} {
-      \draw[CyanGlow, opacity=0.08, line width=0.5pt] (106, -7.2) circle (\r mm);
-    }
-  \end{scope}
-  \fill[GoldGlow] (0, -14.5) rectangle (54, -15.3);
-  \fill[CyanGlow] (54, -14.5) rectangle (160, -15.3);
+  % Full-bleed galaxy cluster / tSZ cosmic web background
+  \node[anchor=north west, inner sep=0pt] at (0, 0) {%
+    \includegraphics[width=160mm,height=90mm]{figs/cluster_bg.png}%
+  };
 
-  % Header Left: 1-line title + 1-line author/conference
-  \node[anchor=north west, inner sep=0pt] at (5.0, -2.4) {%
-    \begin{minipage}{105mm}\raggedright
-      {\sffamily\fontsize{11.5}{13}\selectfont\bfseries\color{white}%
-        Joint tSZ Cluster Counts \& Masked Power Spectrum}\\[1.4mm]
-      {\sffamily\fontsize{6.6}{8.0}\selectfont\color{CyanGlow!35!white}%
-        \textbf{\color{white}Licong Xu} (IoA \& KICC, Cambridge) \textbullet\
-        \'I.\ Zubeldia, B.\ Bolliet, A.\ Challinor \;\textbar\; {\color{GoldGlow}\textbf{CosmoGold 2026, Paris}}}
+  % Header directly over dark cluster sky (y = 0 .. 14.2 mm)
+  \node[anchor=north west, inner sep=0pt] at (5.0, -2.3) {%
+    \begin{minipage}{104mm}\raggedright
+      {\sffamily\fontsize{11.8}{13.2}\selectfont\bfseries\color{white}%
+        Joint tSZ Cluster Counts \& Masked Power Spectrum}\\[1.5mm]
+      {\sffamily\fontsize{6.6}{7.8}\selectfont\color{SkySub}%
+        {\bfseries\color{white}Licong Xu} (IoA \& KICC, Cambridge) \textbullet\
+        \'I.\ Zubeldia, B.\ Bolliet, A.\ Challinor \;\textbar\;
+        {\color{SkyGold}\textit{CosmoGold 2026, Paris}}}
     \end{minipage}
   };
 
-  % Header Right: Crisp white logo pill (1: Cambridge, 2: IoA, 3: KICC)
-  \fill[white, rounded corners=1.5mm] (111.0, -1.8) rectangle (156.5, -12.7);
-  \draw[CyanGlow, line width=0.5pt, rounded corners=1.5mm] (111.0, -1.8) rectangle (156.5, -12.7);
-  \node[anchor=center] at (124.0, -7.25) {%
-    \includegraphics[height=5.0mm,keepaspectratio]{logos/cam_crest.pdf}%
+  % Clean minimal white institutional logo badge (no neon glow)
+  \fill[white, rounded corners=1.2mm] (111.5, -1.9) rectangle (155.5, -12.3);
+  \draw[SkyBorder, line width=0.5pt, rounded corners=1.2mm] (111.5, -1.9) rectangle (155.5, -12.3);
+  \node[anchor=center] at (123.8, -7.1) {%
+    \includegraphics[height=4.7mm,keepaspectratio]{logos/cam_crest.pdf}%
   };
-  \draw[RuleCol, line width=0.45pt] (136.6, -3.2) -- (136.6, -11.3);
-  \node[anchor=center] at (141.6, -7.25) {%
-    \includegraphics[height=7.8mm,keepaspectratio]{logos/ioa.png}%
+  \draw[RuleCol, line width=0.45pt] (135.9, -3.2) -- (135.9, -11.0);
+  \node[anchor=center] at (140.7, -7.1) {%
+    \includegraphics[height=7.3mm,keepaspectratio]{logos/ioa.png}%
   };
-  \draw[RuleCol, line width=0.45pt] (146.7, -3.2) -- (146.7, -11.3);
-  \node[anchor=center] at (151.6, -7.25) {%
-    \includegraphics[height=7.8mm,keepaspectratio]{logos/kicc.png}%
+  \draw[RuleCol, line width=0.45pt] (145.6, -3.2) -- (145.6, -11.0);
+  \node[anchor=center] at (150.4, -7.1) {%
+    \includegraphics[height=7.3mm,keepaspectratio]{logos/kicc.png}%
   };
 
   %----------------------------------------------------------------------------
-  % TOP ROW: Split-sky schematic + Halo kernel + Technical summary box
+  % TOP ROW: Clean white figure sheet + top-right summary panel
   %----------------------------------------------------------------------------
-  \node[anchor=north west, inner sep=0pt] at (4.5, -16.8) {%
-    \includegraphics[width=76mm,height=27.5mm,keepaspectratio]{figs/slide1_schematic.pdf}%
+  \fill[white, rounded corners=1.2mm] (4.5, -14.6) rectangle (119.8, -44.2);
+  \draw[SkyBorder, line width=0.45pt, rounded corners=1.2mm] (4.5, -14.6) rectangle (119.8, -44.2);
+
+  \node[anchor=north west, inner sep=0pt] at (5.6, -15.4) {%
+    \includegraphics[width=73.5mm,height=27.8mm,keepaspectratio]{figs/slide1_schematic.pdf}%
+  };
+  \node[anchor=north west, inner sep=0pt] at (80.2, -15.3) {%
+    \includegraphics[width=38.4mm,height=28.0mm,keepaspectratio]{figs/slide1_kernels.pdf}%
   };
 
-  \node[anchor=north west, inner sep=0pt] at (81.5, -16.8) {%
-    \includegraphics[width=39mm,height=28.0mm,keepaspectratio]{figs/slide1_kernels.pdf}%
-  };
-
-  \fill[SoftTint, rounded corners=1.5mm] (122.0, -16.8) rectangle (156.0, -44.6);
-  \fill[SciBlue] (122.0, -16.8) rectangle (123.2, -44.6);
-  \node[anchor=north west, inner sep=0pt] at (124.6, -18.2) {%
-    \begin{minipage}{30.2mm}\raggedright
-      {\sffamily\fontsize{7.2}{8.8}\selectfont\bfseries\color{CosmosDark}Masking $q_{\mathrm{cat}}=5$:}\\[1.4mm]
-      {\fontsize{6.4}{8.2}\selectfont
-        {\color{SciBlue}\bfseries$\blacktriangleright$} Exact $W_n$ moments ($C_{\mathrm{1h}}\!\propto\!W_2,\,T\!\propto\!W_4$)\\[1.1mm]
-        {\color{SciBlue}\bfseries$\blacktriangleright$} Cuts 1-halo trispectrum ($\sim\!100\times$ lower $\sigma^{\mathrm{T}}/\sigma^{\mathrm{G}}$)\\[1.1mm]
-        {\color{SciBlue}\bfseries$\blacktriangleright$} Eliminates CNC--$D_\ell$ cross-cov.\ ($10^3$ mocks)}
+  \fill[white, rounded corners=1.2mm] (121.6, -14.6) rectangle (155.5, -44.2);
+  \draw[SkyBorder, line width=0.45pt, rounded corners=1.2mm] (121.6, -14.6) rectangle (155.5, -44.2);
+  \node[anchor=north west, inner sep=0pt] at (123.1, -16.0) {%
+    \begin{minipage}{31.1mm}\raggedright
+      {\sffamily\fontsize{7.3}{8.6}\selectfont\bfseries\color{NavyInk}%
+        Masking $q_{\mathrm{cat}} = 5$}\\[1.5mm]
+      {\fontsize{6.1}{8.0}\selectfont\color{Ink}%
+        {\hangindent=2.7mm\hangafter=1{\color{AccentBlue}\bfseries--}\;\,Exact $W_n$ moments $(C_{\mathrm{1h}}\!\propto\!W_2,\; T\!\propto\!W_4)$\par}\vspace{1.2mm}
+        {\hangindent=2.7mm\hangafter=1{\color{AccentBlue}\bfseries--}\;\,Cuts 1-halo trispectrum $(\sim\!100\times\text{ lower }\sigma^{\mathrm{T}}/\sigma^{\mathrm{G}})$\par}\vspace{1.2mm}
+        {\hangindent=2.7mm\hangafter=1{\color{AccentBlue}\bfseries--}\;\,Eliminates CNC--$D_\ell$ cross-cov.\ ($10^3$ mocks)\par}}
     \end{minipage}
   };
 
-  \draw[RuleCol, line width=0.6pt] (4.5, -45.8) -- (156.0, -45.8);
+  %----------------------------------------------------------------------------
+  % BOTTOM ROW: Clean white 3-panel MCMC sheet
+  %----------------------------------------------------------------------------
+  \fill[white, rounded corners=1.2mm] (4.5, -46.0) rectangle (155.5, -84.8);
+  \draw[SkyBorder, line width=0.45pt, rounded corners=1.2mm] (4.5, -46.0) rectangle (155.5, -84.8);
 
-  %----------------------------------------------------------------------------
-  % BOTTOM ROW: Full-width 3-panel MCMC (Parameters of Interest ONLY)
-  %----------------------------------------------------------------------------
-  \node[anchor=north, inner sep=0pt] at (80.0, -46.8) {%
-    \includegraphics[width=151mm,height=38.2mm,keepaspectratio]{figs/slide1_contours_3panel.pdf}%
+  \node[anchor=center, inner sep=0pt] at (80.0, -65.4) {%
+    \includegraphics[width=148mm,height=37.4mm,keepaspectratio]{figs/slide1_contours_3panel.pdf}%
   };
 
-  \node[anchor=south west, inner sep=0pt] at (5.0, -88.5) {%
-    {\fontsize{6.5}{7.5}\selectfont\color{Muted}%
-      \textit{Planck}-like halo-model \texttt{Cobaya} MCMC ($q_{\mathrm{cat}}=5$, 18 \textit{Planck} bins): parameters of interest only (prior-driven parameters omitted).}
+  % Clean footer directly on dark cluster sky
+  \node[anchor=south west, inner sep=0pt] at (5.0, -88.2) {%
+    {\fontsize{6.2}{7.2}\selectfont\color{SkySub}%
+      \textit{Planck}-like halo-model \texttt{Cobaya} MCMC ($q_{\mathrm{cat}}=5$, 18 \textit{Planck} bins): parameters of interest shown.}
   };
-  \node[anchor=south east, inner sep=0pt] at (155.5, -88.5) {%
-    {\sffamily\fontsize{7.2}{8}\selectfont\bfseries\color{CosmosDark}1 / 2}
+  \node[anchor=south east, inner sep=0pt] at (155.0, -88.2) {%
+    {\sffamily\fontsize{6.9}{7.6}\selectfont\bfseries\color{white}1 / 2}
   };
 \end{tikzpicture}
 
@@ -136,79 +132,88 @@
 \noindent
 \begin{tikzpicture}[x=1mm, y=1mm]
   \useasboundingbox (0,0) rectangle (160, -90);
-  \fill[white] (0,0) rectangle (160, -90);
 
-  % Cosmic Obsidian Gradient Header
-  \shade[left color=CosmosDark, right color=CosmosLight] (0, 0) rectangle (160, -14.5);
-  \fill[GoldGlow] (0, -14.5) rectangle (54, -15.3);
-  \fill[CyanGlow] (54, -14.5) rectangle (160, -15.3);
+  % Full-bleed galaxy cluster / tSZ cosmic web background
+  \node[anchor=north west, inner sep=0pt] at (0, 0) {%
+    \includegraphics[width=160mm,height=90mm]{figs/cluster_bg.png}%
+  };
 
-  \node[anchor=north west, inner sep=0pt] at (5.0, -2.4) {%
-    \begin{minipage}{150mm}\raggedright
-      {\sffamily\fontsize{11.5}{13}\selectfont\bfseries\color{white}%
-        At Fixed Cosmology: Probing Baryonic Feedback in FLAMINGO Mocks}\\[1.4mm]
-      {\sffamily\fontsize{6.9}{8.2}\selectfont\color{CyanGlow!35!white}%
-        End-to-end 6-band \textit{Planck} HFI skies (FLAMINGO L1\_m9, corr.\ CIB, D3A) $\;\to\;$
-        \textbf{\color{white}\texttt{SZiFi} sciMMF} ($q_{\mathrm{opt}}>5$) $+$ \textbf{\color{white}\texttt{pyILC} HILC} ($r_1\!\times\!r_2$)}
+  % Header directly over dark cluster sky (matching Slide 1)
+  \node[anchor=north west, inner sep=0pt] at (5.0, -2.3) {%
+    {\sffamily\fontsize{11.5}{12.8}\selectfont\bfseries\color{white}%
+      At Fixed Cosmology: Baryonic Feedback in FLAMINGO Mocks}
+  };
+  \node[anchor=north east, inner sep=0pt] at (155.0, -3.1) {%
+    {\sffamily\fontsize{6.6}{7.8}\selectfont\color{SkyGold}\textit{CosmoGold 2026, Paris}}
+  };
+  \node[anchor=north west, inner sep=0pt] at (5.0, -8.3) {%
+    {\sffamily\fontsize{6.6}{7.8}\selectfont\color{white!90!SkySub}%
+      End-to-end 6-band \textit{Planck} HFI skies (FLAMINGO L1\_m9, corr.\ CIB, D3A) $\;\to\;$
+      {\bfseries\color{white}\texttt{SZiFi} sciMMF} ($q_{\mathrm{opt}}>5$) $+$
+      {\bfseries\color{white}\texttt{pyILC} HILC} ($r_1\!\times\!r_2$)}
+  };
+
+  %----------------------------------------------------------------------------
+  % LEFT WHITE PANEL: Hero FLAMINGO Feedback Plot + Concise Takeaways
+  %----------------------------------------------------------------------------
+  \fill[white, rounded corners=1.2mm] (4.5, -14.6) rectangle (104.2, -73.4);
+  \draw[SkyBorder, line width=0.45pt, rounded corners=1.2mm] (4.5, -14.6) rectangle (104.2, -73.4);
+
+  \node[anchor=north, inner sep=0pt] at (54.35, -15.4) {%
+    \includegraphics[width=96.5mm,height=38.6mm,keepaspectratio]{figs/slide2_feedback_truth.pdf}%
+  };
+
+  \draw[RuleCol, line width=0.45pt] (7.2, -55.3) -- (101.5, -55.3);
+
+  \node[anchor=north west, inner sep=0pt] at (7.2, -56.9) {%
+    \begin{minipage}{94.3mm}\raggedright
+      {\fontsize{6.5}{8.6}\selectfont\color{Ink}%
+        {\hangindent=3.0mm\hangafter=1{\color{AccentBlue}\bfseries--}\;\,\textbf{$f_{\mathrm{gas}}-8\sigma$ (stronger AGN):}
+        \textbf{$-14\%$ CNC}, high-$\ell$ suppression \& low-$\ell$ boost ($>1\sigma$ masked).\par}\vspace{1.8mm}
+        {\hangindent=3.0mm\hangafter=1{\color{AccentBlue}\bfseries--}\;\,\textbf{$M_\star-1\sigma$ ($-0.14\,\mathrm{dex}$ SMF):}
+        \textbf{$+5\%$ CNC} \& flat \textbf{$+4\%$ ICM boost} ($>1\sigma$ across $\ell$ masked).\par}}
     \end{minipage}
   };
 
   %----------------------------------------------------------------------------
-  % LEFT COLUMN: HERO Feedback Plot + Technical Summary
+  % RIGHT WHITE PANEL: HILC Caveat + Systematics Takeaways
   %----------------------------------------------------------------------------
-  \node[anchor=north west, inner sep=0pt] at (4.5, -16.8) {%
-    \includegraphics[width=100mm,height=41.5mm,keepaspectratio]{figs/slide2_feedback_truth.pdf}%
+  \fill[white, rounded corners=1.2mm] (106.0, -14.6) rectangle (155.5, -73.4);
+  \draw[SkyBorder, line width=0.45pt, rounded corners=1.2mm] (106.0, -14.6) rectangle (155.5, -73.4);
+
+  \node[anchor=north, inner sep=0pt] at (130.75, -15.4) {%
+    \includegraphics[width=46.5mm,height=30.4mm,keepaspectratio]{figs/slide2_hilc_caveat.pdf}%
   };
 
-  \fill[SoftTint, rounded corners=1.5mm] (4.5, -59.5) rectangle (104.5, -74.5);
-  \fill[SciBlue] (4.5, -59.5) rectangle (5.7, -74.5);
-  \node[anchor=west, inner sep=0pt] at (7.5, -67.0) {%
-    \begin{minipage}{95.5mm}\raggedright
-      {\fontsize{6.5}{8.6}\selectfont
-        {\color{SciBlue}\bfseries$\blacktriangleright$} \textbf{$f_{\mathrm{gas}}-8\sigma$ (stronger AGN):} \textbf{$-14\%$ CNC}, high-$\ell$ suppression \& low-$\ell$ boost ($>1\sigma$ masked).\\[1.4mm]
-        {\color{SciBlue}\bfseries$\blacktriangleright$} \textbf{$M_\star-1\sigma$ ($-0.14\,\mathrm{dex}$ SMF):} \textbf{$+5\%$ CNC} \& flat \textbf{$+4\%$ ICM boost} ($>1\sigma$ across $\ell$ masked).}
+  \draw[RuleCol, line width=0.45pt] (108.4, -47.0) -- (153.1, -47.0);
+
+  \node[anchor=north west, inner sep=0pt] at (108.4, -48.5) {%
+    \begin{minipage}{44.7mm}\raggedright
+      {\sffamily\fontsize{7.3}{8.6}\selectfont\bfseries\color{CaveatRust}%
+        End-to-End Systematics}\\[1.4mm]
+      {\fontsize{6.2}{8.1}\selectfont\color{Ink}%
+        {\hangindent=2.8mm\hangafter=1{\color{CaveatRust}\bfseries--}\;\,\textbf{sciMMF} cuts CIB-randomised bias ($+20\%\to +4\%)$.\par}\vspace{1.4mm}
+        {\hangindent=2.8mm\hangafter=1{\color{CaveatRust}\bfseries--}\;\,\textbf{CIB-deproj.\ HILC} keeps tight errors ($+8\text{--}14\%$) \& stable residuals, yet \textbf{FG bias $\gtrsim\sigma_{\mathrm{stat}}$} $\Rightarrow$ accurate FG modelling is essential.\par}}
     \end{minipage}
   };
 
   %----------------------------------------------------------------------------
-  % RIGHT COLUMN: HILC Caveat + End-to-End Takeaways
+  % BOTTOM TAKE-HOME & POSTER INVITATION DIRECTLY ON DARK CLUSTER SKY
   %----------------------------------------------------------------------------
-  \node[anchor=north west, inner sep=0pt] at (107.0, -16.8) {%
-    \includegraphics[width=49mm,height=34.0mm,keepaspectratio]{figs/slide2_hilc_caveat.pdf}%
-  };
-
-  \fill[WarmTint, rounded corners=1.5mm] (107.0, -52.2) rectangle (156.0, -74.5);
-  \fill[AmberHi] (107.0, -52.2) rectangle (108.2, -74.5);
-  \node[anchor=west, inner sep=0pt] at (109.8, -63.35) {%
-    \begin{minipage}{44.8mm}\raggedright
-      {\sffamily\fontsize{7.0}{8.6}\selectfont\bfseries\color{CosmosDark}End-to-End Systematics:}\\[1.2mm]
-      {\fontsize{6.4}{8.3}\selectfont
-        {\color{AmberHi}\bfseries$\bullet$} \textbf{sciMMF} cuts CIB-rand.\ bias ($+20\%\to +4\%$).\\[1.0mm]
-        {\color{AmberHi}\bfseries$\bullet$} \textbf{CIB-deproj.\ HILC} keeps tiny errors ($+8\text{--}14\%$) \& stable residuals, yet \textbf{FG bias $\gtrsim\sigma_{\mathrm{stat}}$} $\Rightarrow$ accurate FG modeling is essential.}
+  \node[anchor=north west, inner sep=0pt] at (5.0, -75.2) {%
+    \begin{minipage}{109mm}\raggedright
+      {\fontsize{6.3}{8.2}\selectfont\color{white}%
+        {\sffamily\bfseries\color{SkyGold}Take-home:}\; Cluster masking collapses trispectrum variance, opening a new window on \textbf{foregrounds \& baryonic feedback}---contingent on accurate FG modelling.\\[1.0mm]
+        {\fontsize{6.0}{7.4}\selectfont\color{SkySub}\textit{Visit my poster for halo-model equations, covariance tests, CIB deprojection, \& FLAMINGO details.}}}
     \end{minipage}
   };
 
-  %----------------------------------------------------------------------------
-  % BOTTOM COSMIC OBSIDIAN TAKE-HOME & POSTER INVITATION BAR
-  %----------------------------------------------------------------------------
-  \shade[left color=CosmosDark, right color=CosmosMid] (0, -76.8) rectangle (160, -90);
-  \fill[GoldGlow] (0, -76.8) rectangle (54, -77.6);
-  \fill[CyanGlow] (54, -76.8) rectangle (160, -77.6);
-
-  \node[anchor=west, inner sep=0pt] at (5.5, -83.9) {%
-    \begin{minipage}{106mm}\raggedright
-      {\fontsize{6.4}{8.4}\selectfont\color{white}%
-        \textbf{\color{GoldGlow}Take-home:} Cluster masking collapses trispectrum variance, opening a new window on \textbf{foregrounds \& baryonic feedback}---contingent on accurate FG modeling.\\[0.9mm]
-        {\color{CyanGlow!40!white}\textbf{Visit my poster}} for halo-model equations, covariance tests, CIB deprojection, \& FLAMINGO details!}
-    \end{minipage}
-  };
-
-  \node[anchor=east, inner sep=0pt] at (155.5, -83.8) {%
-    \begin{minipage}{44mm}\raggedleft
-      {\sffamily\fontsize{6.5}{8.6}\selectfont\color{CyanGlow!35!white}%
+  \node[anchor=north east, inner sep=0pt] at (155.0, -75.2) {%
+    \begin{minipage}{41mm}\raggedleft
+      {\sffamily\fontsize{6.0}{8.0}\selectfont\color{SkySub}%
         \faGithub\;\texttt{licongxu/flamingo\_mock\_analysis}\\[0.5mm]
-        \faEnvelope\;\texttt{lx256@cam.ac.uk}\\[0.7mm]
-        {\bfseries\color{white}2 / 2}}
+        \faEnvelope\;\texttt{lx256@cam.ac.uk}\\[0.8mm]
+        {\fontsize{6.9}{7.6}\selectfont\bfseries\color{white}2 / 2}}
     \end{minipage}
   };
 \end{tikzpicture}

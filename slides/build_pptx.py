@@ -81,7 +81,9 @@ def add_textbox(slide, x, y, w, h, paragraphs, font_name="Georgia", valign=MSO_A
         p = tf.paragraphs[0] if idx == 0 else tf.add_paragraph()
         p.alignment = pspec.get("align", PP_ALIGN.LEFT)
         p.space_after = Pt(pspec.get("space_after", 3))
-        for text, size_pt, bold, italic, rgb in pspec["runs"]:
+        for run in pspec["runs"]:
+            text, size_pt, bold, italic, rgb = run[:5]
+            script = run[5] if len(run) > 5 else None
             r = p.add_run()
             r.text = text
             r.font.name = pspec.get("font", font_name)
@@ -89,7 +91,33 @@ def add_textbox(slide, x, y, w, h, paragraphs, font_name="Georgia", valign=MSO_A
             r.font.bold = bold
             r.font.italic = italic
             r.font.color.rgb = rgb
+            if script == "sub":
+                r._r.get_or_add_rPr().set("baseline", "-25000")
+            elif script == "sup":
+                r._r.get_or_add_rPr().set("baseline", "30000")
     return tb
+
+
+# Restrained Observatory / Cluster Cosmology Slide Palette
+C_SLIDE_NAVY = RGBColor(0x12, 0x28, 0x4B)
+C_SLIDE_ACCENT = RGBColor(0x1D, 0x4E, 0x89)
+C_SLIDE_RUST = RGBColor(0x8C, 0x2D, 0x19)
+C_SLIDE_INK = RGBColor(0x1C, 0x21, 0x27)
+C_SLIDE_MUTED = RGBColor(0x55, 0x60, 0x6E)
+C_SLIDE_RULE = RGBColor(0xCF, 0xD6, 0xDF)
+C_SLIDE_SKY_BORDER = RGBColor(0x3B, 0x52, 0x6E)
+C_SLIDE_SKY_SUB = RGBColor(0xC9, 0xD5, 0xE3)
+C_SLIDE_SKY_GOLD = RGBColor(0xE5, 0xBE, 0x67)
+
+
+def _add_slide_card(slide, x, y, w, h, fill_rgb=C_WHITE, border_rgb=C_SLIDE_SKY_BORDER):
+    shp = slide.shapes.add_shape(MSO_SHAPE.ROUNDED_RECTANGLE, Inches(x), Inches(y), Inches(w), Inches(h))
+    shp.adjustments[0] = 0.02
+    shp.fill.solid()
+    shp.fill.fore_color.rgb = fill_rgb
+    shp.line.color.rgb = border_rgb
+    shp.line.width = Pt(0.6)
+    return shp
 
 
 def build_slides_pptx() -> None:
@@ -97,171 +125,239 @@ def build_slides_pptx() -> None:
     prs.slide_width = Inches(13.333)
     prs.slide_height = Inches(7.5)
     blank = prs.slide_layouts[6]
+    bg_path = str(SLIDES_DIR / "figs/cluster_bg.png")
 
     # =========================================================================
-    # SLIDE 1
+    # SLIDE 1 — Cluster cosmology backdrop + crisp white figure sheets
     # =========================================================================
     s1 = prs.slides.add_slide(blank)
-    add_rect(s1, 0, 0, 13.333, 1.22, C_DARK)
-    add_rect(s1, 0, 1.22, 4.5, 0.06, C_GOLD)
-    add_rect(s1, 4.5, 1.22, 8.833, 0.06, C_CYAN)
+    s1.shapes.add_picture(bg_path, Inches(0), Inches(0), width=Inches(13.333), height=Inches(7.5))
 
+    # Header directly over dark cluster sky (y = 0 .. 1.18 in)
     add_textbox(
-        s1, 0.42, 0.16, 8.75, 0.98,
+        s1, 0.42, 0.18, 8.70, 0.90,
         [
             {"font": "Arial", "space_after": 4, "runs": [
-                ("Joint tSZ Cluster Counts & Masked Power Spectrum", 24, True, False, C_WHITE),
+                ("Joint tSZ Cluster Counts & Masked Power Spectrum", 24.0, True, False, C_WHITE),
             ]},
             {"font": "Arial", "space_after": 0, "runs": [
                 ("Licong Xu ", 13.5, True, False, C_WHITE),
-                ("(IoA & KICC, Cambridge)  •  Í. Zubeldia, B. Bolliet, A. Challinor  |  ", 13.0, False, False, C_LIGHT_TEXT),
-                ("CosmoGold 2026, Paris", 13.0, True, False, C_GOLD),
+                ("(IoA & KICC, Cambridge)  •  Í. Zubeldia, B. Bolliet, A. Challinor  |  ", 13.0, False, False, C_SLIDE_SKY_SUB),
+                ("CosmoGold 2026, Paris", 13.0, False, True, C_SLIDE_SKY_GOLD),
             ]},
         ],
     )
 
-    # White logo badge (Cambridge, IoA, KICC)
-    add_rect(s1, 9.25, 0.15, 3.75, 0.92, C_WHITE, C_CYAN, rounded=True)
-    add_pic_fit(s1, SLIDES_DIR / "logos/cam_crest.png", 9.35, 0.23, 1.85, 0.76)
-    add_rect(s1, 11.27, 0.26, 0.015, 0.70, C_BORDER)
-    add_pic_fit(s1, SLIDES_DIR / "logos/ioa.png", 11.35, 0.20, 0.76, 0.82)
-    add_rect(s1, 12.16, 0.26, 0.015, 0.70, C_BORDER)
-    add_pic_fit(s1, SLIDES_DIR / "logos/kicc.png", 12.22, 0.20, 0.74, 0.82)
+    # Clean minimal white institutional logo badge (no neon glow)
+    _add_slide_card(s1, 9.29, 0.16, 3.67, 0.87)
+    add_pic_fit(s1, SLIDES_DIR / "logos/cam_crest.png", 9.39, 0.23, 1.84, 0.72)
+    add_rect(s1, 11.30, 0.27, 0.012, 0.64, C_SLIDE_RULE)
+    add_pic_fit(s1, SLIDES_DIR / "logos/ioa.png", 11.38, 0.24, 0.68, 0.70)
+    add_rect(s1, 12.12, 0.27, 0.012, 0.64, C_SLIDE_RULE)
+    add_pic_fit(s1, SLIDES_DIR / "logos/kicc.png", 12.19, 0.24, 0.68, 0.70)
 
-    # Top row visuals
-    add_pic_fit(s1, SLIDES_DIR / "figs/slide1_schematic.png", 0.35, 1.40, 6.35, 2.30)
-    add_pic_fit(s1, SLIDES_DIR / "figs/slide1_kernels.png", 6.78, 1.38, 3.25, 2.34)
+    # Top row: white figure sheet + top-right summary panel
+    _add_slide_card(s1, 0.375, 1.22, 9.61, 2.46)
+    add_pic_fit(s1, SLIDES_DIR / "figs/slide1_schematic.png", 0.47, 1.28, 6.12, 2.32)
+    add_pic_fit(s1, SLIDES_DIR / "figs/slide1_kernels.png", 6.68, 1.27, 3.20, 2.34)
 
-    # Right summary box
-    add_rect(s1, 10.15, 1.40, 2.85, 2.32, C_TINT, rounded=True)
-    add_rect(s1, 10.15, 1.40, 0.10, 2.32, C_BLUE)
+    _add_slide_card(s1, 10.13, 1.22, 2.83, 2.46)
     add_textbox(
-        s1, 10.35, 1.50, 2.58, 2.15,
+        s1, 10.26, 1.33, 2.59, 2.24,
         [
-            {"font": "Arial", "space_after": 6, "runs": [("Masking q_cat = 5:", 15, True, False, C_DARK)]},
-            {"font": "Georgia", "space_after": 5, "runs": [
-                ("▸ ", 13, True, False, C_BLUE),
-                ("Exact Wₙ moments (C₁ₕ ∝ W₂, T ∝ W₄)", 13, False, False, C_INK),
+            {"font": "Arial", "space_after": 6, "runs": [
+                ("Masking ", 14.8, True, False, C_SLIDE_NAVY),
+                ("q", 14.8, True, True, C_SLIDE_NAVY),
+                ("cat", 14.8, True, False, C_SLIDE_NAVY, "sub"),
+                (" = 5", 14.8, True, False, C_SLIDE_NAVY),
             ]},
-            {"font": "Georgia", "space_after": 5, "runs": [
-                ("▸ ", 13, True, False, C_BLUE),
-                ("Cuts 1-halo trispectrum (~100× lower σᵀ/σᴳ)", 13, False, False, C_INK),
+            {"font": "Georgia", "space_after": 6, "runs": [
+                ("– ", 12.6, True, False, C_SLIDE_ACCENT),
+                ("Exact ", 12.6, False, False, C_SLIDE_INK),
+                ("W", 12.6, False, True, C_SLIDE_INK),
+                ("n", 12.6, False, True, C_SLIDE_INK, "sub"),
+                (" moments (", 12.6, False, False, C_SLIDE_INK),
+                ("C", 12.6, False, True, C_SLIDE_INK),
+                ("1h", 12.6, False, False, C_SLIDE_INK, "sub"),
+                (" ∝ ", 12.6, False, False, C_SLIDE_INK),
+                ("W", 12.6, False, True, C_SLIDE_INK),
+                ("2", 12.6, False, False, C_SLIDE_INK, "sub"),
+                (", ", 12.6, False, False, C_SLIDE_INK),
+                ("T", 12.6, False, True, C_SLIDE_INK),
+                (" ∝ ", 12.6, False, False, C_SLIDE_INK),
+                ("W", 12.6, False, True, C_SLIDE_INK),
+                ("4", 12.6, False, False, C_SLIDE_INK, "sub"),
+                (")", 12.6, False, False, C_SLIDE_INK),
+            ]},
+            {"font": "Georgia", "space_after": 6, "runs": [
+                ("– ", 12.6, True, False, C_SLIDE_ACCENT),
+                ("Cuts 1-halo trispectrum (~100× lower σ", 12.6, False, False, C_SLIDE_INK),
+                ("T", 12.6, False, False, C_SLIDE_INK, "sup"),
+                ("/σ", 12.6, False, False, C_SLIDE_INK),
+                ("G", 12.6, False, False, C_SLIDE_INK, "sup"),
+                (")", 12.6, False, False, C_SLIDE_INK),
             ]},
             {"font": "Georgia", "space_after": 0, "runs": [
-                ("▸ ", 13, True, False, C_BLUE),
-                ("Eliminates CNC–Dℓ cross-cov. (10³ mocks)", 13, False, False, C_INK),
+                ("– ", 12.6, True, False, C_SLIDE_ACCENT),
+                ("Eliminates CNC–", 12.6, False, False, C_SLIDE_INK),
+                ("D", 12.6, False, True, C_SLIDE_INK),
+                ("ℓ", 12.6, False, False, C_SLIDE_INK, "sub"),
+                (" cross-cov. (10", 12.6, False, False, C_SLIDE_INK),
+                ("3", 12.6, False, False, C_SLIDE_INK, "sup"),
+                (" mocks)", 12.6, False, False, C_SLIDE_INK),
             ]},
         ],
     )
 
-    add_rect(s1, 0.38, 3.82, 12.60, 0.015, C_BORDER)
+    # Bottom row: clean white 3-panel MCMC sheet
+    _add_slide_card(s1, 0.375, 3.83, 12.583, 3.23)
+    add_pic_fit(s1, SLIDES_DIR / "figs/slide1_contours_3panel.png", 0.50, 3.89, 12.33, 3.11)
 
-    # Bottom hero 3-panel MCMC (Parameters of interest only)
-    add_pic_fit(s1, SLIDES_DIR / "figs/slide1_contours_3panel.png", 0.35, 3.90, 12.63, 3.18)
-
+    # Clean footer directly on dark cluster sky
     add_textbox(
-        s1, 0.40, 7.12, 11.5, 0.30,
+        s1, 0.42, 7.12, 11.2, 0.28,
         [{"font": "Georgia", "space_after": 0, "runs": [
-            ("Planck-like halo-model Cobaya MCMC (q_cat = 5, 18 Planck bins): parameters of interest only (prior-driven parameters omitted).", 11.5, False, True, C_MUTED),
+            ("Planck", 12.0, False, True, C_SLIDE_SKY_SUB),
+            ("-like halo-model Cobaya MCMC (", 12.0, False, False, C_SLIDE_SKY_SUB),
+            ("q", 12.0, False, True, C_SLIDE_SKY_SUB),
+            ("cat", 12.0, False, False, C_SLIDE_SKY_SUB, "sub"),
+            (" = 5, 18 ", 12.0, False, False, C_SLIDE_SKY_SUB),
+            ("Planck", 12.0, False, True, C_SLIDE_SKY_SUB),
+            (" bins): parameters of interest shown.", 12.0, False, False, C_SLIDE_SKY_SUB),
         ]}],
     )
     add_textbox(
-        s1, 12.1, 7.12, 0.9, 0.30,
-        [{"font": "Arial", "align": PP_ALIGN.RIGHT, "space_after": 0, "runs": [("1 / 2", 12.5, True, False, C_DARK)]}],
+        s1, 12.05, 7.12, 0.87, 0.28,
+        [{"font": "Arial", "align": PP_ALIGN.RIGHT, "space_after": 0, "runs": [
+            ("1 / 2", 13.0, True, False, C_WHITE),
+        ]}],
     )
 
     # =========================================================================
-    # SLIDE 2
+    # SLIDE 2 — Cluster cosmology backdrop + crisp white panels
     # =========================================================================
     s2 = prs.slides.add_slide(blank)
-    add_rect(s2, 0, 0, 13.333, 1.22, C_DARK)
-    add_rect(s2, 0, 1.22, 4.5, 0.06, C_GOLD)
-    add_rect(s2, 4.5, 1.22, 8.833, 0.06, C_CYAN)
+    s2.shapes.add_picture(bg_path, Inches(0), Inches(0), width=Inches(13.333), height=Inches(7.5))
+
+    # Header directly over dark cluster sky (matching Slide 1)
+    add_textbox(
+        s2, 0.42, 0.18, 10.35, 0.48,
+        [{"font": "Arial", "space_after": 0, "runs": [
+            ("At Fixed Cosmology: Baryonic Feedback in FLAMINGO Mocks", 23.2, True, False, C_WHITE),
+        ]}],
+    )
+    add_textbox(
+        s2, 10.88, 0.25, 2.04, 0.36,
+        [{"font": "Arial", "align": PP_ALIGN.RIGHT, "space_after": 0, "runs": [
+            ("CosmoGold 2026, Paris", 13.0, False, True, C_SLIDE_SKY_GOLD),
+        ]}],
+    )
+    add_textbox(
+        s2, 0.42, 0.68, 12.50, 0.36,
+        [{"font": "Arial", "space_after": 0, "runs": [
+            ("End-to-end 6-band ", 13.0, False, False, C_SLIDE_SKY_SUB),
+            ("Planck", 13.0, False, True, C_SLIDE_SKY_SUB),
+            (" HFI skies (FLAMINGO L1_m9, corr. CIB, D3A)  →  ", 13.0, False, False, C_SLIDE_SKY_SUB),
+            ("SZiFi sciMMF ", 13.0, True, False, C_WHITE),
+            ("(", 13.0, False, False, C_SLIDE_SKY_SUB),
+            ("q", 13.0, False, True, C_SLIDE_SKY_SUB),
+            ("opt", 13.0, False, False, C_SLIDE_SKY_SUB, "sub"),
+            (" > 5) + ", 13.0, False, False, C_SLIDE_SKY_SUB),
+            ("pyILC HILC ", 13.0, True, False, C_WHITE),
+            ("(", 13.0, False, False, C_SLIDE_SKY_SUB),
+            ("r", 13.0, False, True, C_SLIDE_SKY_SUB),
+            ("1", 13.0, False, False, C_SLIDE_SKY_SUB, "sub"),
+            (" × ", 13.0, False, False, C_SLIDE_SKY_SUB),
+            ("r", 13.0, False, True, C_SLIDE_SKY_SUB),
+            ("2", 13.0, False, False, C_SLIDE_SKY_SUB, "sub"),
+            (")", 13.0, False, False, C_SLIDE_SKY_SUB),
+        ]}],
+    )
+
+    # Left white panel: hero feedback plot + concise takeaways
+    _add_slide_card(s2, 0.375, 1.22, 8.31, 4.90)
+    add_pic_fit(s2, SLIDES_DIR / "figs/slide2_feedback_truth.png", 0.50, 1.28, 8.04, 3.22)
+    add_rect(s2, 0.60, 4.61, 7.86, 0.012, C_SLIDE_RULE)
 
     add_textbox(
-        s2, 0.42, 0.16, 12.5, 0.98,
+        s2, 0.60, 4.74, 7.86, 1.28,
         [
-            {"font": "Arial", "space_after": 4, "runs": [
-                ("At Fixed Cosmology: Probing Baryonic Feedback in FLAMINGO Mocks", 24, True, False, C_WHITE),
+            {"font": "Georgia", "space_after": 7, "runs": [
+                ("– ", 13.2, True, False, C_SLIDE_ACCENT),
+                ("f", 13.2, True, True, C_SLIDE_INK),
+                ("gas", 13.2, True, False, C_SLIDE_INK, "sub"),
+                (" − 8σ (stronger AGN): ", 13.2, True, False, C_SLIDE_INK),
+                ("−14% CNC, ", 13.2, True, False, C_SLIDE_INK),
+                ("high-ℓ suppression & low-ℓ boost (>1σ masked).", 13.2, False, False, C_SLIDE_INK),
             ]},
-            {"font": "Arial", "space_after": 0, "runs": [
-                ("End-to-end 6-band Planck HFI skies (FLAMINGO L1_m9, corr. CIB, D3A)  →  ", 13.5, False, False, C_LIGHT_TEXT),
-                ("SZiFi sciMMF (q_opt > 5) + pyILC HILC (r₁ × r₂)", 13.5, True, False, C_WHITE),
+            {"font": "Georgia", "space_after": 0, "runs": [
+                ("– ", 13.2, True, False, C_SLIDE_ACCENT),
+                ("M", 13.2, True, True, C_SLIDE_INK),
+                ("⋆", 13.2, True, False, C_SLIDE_INK, "sub"),
+                (" − 1σ (−0.14 dex SMF): ", 13.2, True, False, C_SLIDE_INK),
+                ("+5% CNC ", 13.2, True, False, C_SLIDE_INK),
+                ("& flat ", 13.2, False, False, C_SLIDE_INK),
+                ("+4% ICM boost ", 13.2, True, False, C_SLIDE_INK),
+                ("(>1σ across ℓ masked).", 13.2, False, False, C_SLIDE_INK),
             ]},
         ],
     )
 
-    # Left hero feedback plot + summary box
-    add_pic_fit(s2, SLIDES_DIR / "figs/slide2_feedback_truth.png", 0.35, 1.40, 8.35, 3.45)
+    # Right white panel: HILC caveat plot + systematics takeaways
+    _add_slide_card(s2, 8.83, 1.22, 4.125, 4.90)
+    add_pic_fit(s2, SLIDES_DIR / "figs/slide2_hilc_caveat.png", 8.95, 1.28, 3.88, 2.53)
+    add_rect(s2, 9.03, 3.92, 3.72, 0.012, C_SLIDE_RULE)
 
-    add_rect(s2, 0.38, 4.95, 8.32, 1.25, C_TINT, rounded=True)
-    add_rect(s2, 0.38, 4.95, 0.10, 1.25, C_BLUE)
     add_textbox(
-        s2, 0.58, 5.02, 8.00, 1.12,
+        s2, 9.03, 4.04, 3.72, 1.98,
         [
+            {"font": "Arial", "space_after": 6, "runs": [
+                ("End-to-End Systematics", 14.2, True, False, C_SLIDE_RUST),
+            ]},
             {"font": "Georgia", "space_after": 6, "runs": [
-                ("▸ ", 13.5, True, False, C_BLUE),
-                ("f_gas − 8σ (stronger AGN): ", 13.5, True, False, C_INK),
-                ("−14% CNC, high-ℓ suppression & low-ℓ boost (>1σ masked).", 13.5, False, False, C_INK),
+                ("– ", 12.6, True, False, C_SLIDE_RUST),
+                ("sciMMF ", 12.6, True, False, C_SLIDE_INK),
+                ("cuts CIB-randomised bias (+20% → +4%).", 12.6, False, False, C_SLIDE_INK),
             ]},
             {"font": "Georgia", "space_after": 0, "runs": [
-                ("▸ ", 13.5, True, False, C_BLUE),
-                ("M_* − 1σ (−0.14 dex SMF): ", 13.5, True, False, C_INK),
-                ("+5% CNC & flat +4% ICM boost (>1σ across ℓ masked).", 13.5, False, False, C_INK),
+                ("– ", 12.6, True, False, C_SLIDE_RUST),
+                ("CIB-deproj. HILC ", 12.6, True, False, C_SLIDE_INK),
+                ("keeps tight errors (+8–14%) & stable residuals, yet ", 12.6, False, False, C_SLIDE_INK),
+                ("FG bias ≳ σ", 12.6, True, False, C_SLIDE_INK),
+                ("stat", 12.6, True, False, C_SLIDE_INK, "sub"),
+                (" ⇒ accurate FG modelling is essential.", 12.6, False, False, C_SLIDE_INK),
             ]},
         ],
-        valign=MSO_ANCHOR.MIDDLE,
     )
 
-    # Right HILC caveat plot + box
-    add_pic_fit(s2, SLIDES_DIR / "figs/slide2_hilc_caveat.png", 8.90, 1.40, 4.10, 2.84)
-
-    add_rect(s2, 8.90, 4.35, 4.10, 1.85, C_WARM, rounded=True)
-    add_rect(s2, 8.90, 4.35, 0.10, 1.85, C_AMBER)
+    # Bottom take-home & poster invitation directly on dark cluster sky
     add_textbox(
-        s2, 9.10, 4.44, 3.82, 1.70,
+        s2, 0.42, 6.26, 9.08, 1.02,
         [
-            {"font": "Arial", "space_after": 5, "runs": [("End-to-End Systematics:", 14.0, True, False, C_DARK)]},
             {"font": "Georgia", "space_after": 5, "runs": [
-                ("• ", 12.8, True, False, C_AMBER),
-                ("sciMMF cuts CIB-rand. bias (+20% → +4%).", 12.8, False, False, C_INK),
+                ("Take-home: ", 13.0, True, False, C_SLIDE_SKY_GOLD),
+                ("Cluster masking collapses trispectrum variance, opening a new window on ", 13.0, False, False, C_WHITE),
+                ("foregrounds & baryonic feedback", 13.0, True, False, C_WHITE),
+                ("—contingent on accurate FG modelling.", 13.0, False, False, C_WHITE),
             ]},
             {"font": "Georgia", "space_after": 0, "runs": [
-                ("• ", 12.8, True, False, C_AMBER),
-                ("CIB-deproj. HILC keeps tiny errors (+8–14%) & stable residuals, yet ", 12.8, False, False, C_INK),
-                ("FG bias ≳ σ_stat ⇒ accurate FG modeling is essential.", 12.8, True, False, C_INK),
+                ("Visit my poster for halo-model equations, covariance tests, CIB deprojection, & FLAMINGO details.", 11.8, False, True, C_SLIDE_SKY_SUB),
             ]},
         ],
-        valign=MSO_ANCHOR.MIDDLE,
-    )
-
-    # Bottom dark banner
-    add_rect(s2, 0, 6.40, 13.333, 1.10, C_DARK)
-    add_rect(s2, 0, 6.40, 4.5, 0.06, C_GOLD)
-    add_rect(s2, 4.5, 6.40, 8.833, 0.06, C_CYAN)
-
-    add_textbox(
-        s2, 0.42, 6.52, 8.85, 0.90,
-        [
-            {"font": "Georgia", "space_after": 4, "runs": [
-                ("Take-home: ", 13.5, True, False, C_GOLD),
-                ("Cluster masking collapses trispectrum variance, opening a new window on foregrounds & baryonic feedback—contingent on accurate FG modeling.", 13.5, False, False, C_WHITE),
-            ]},
-            {"font": "Georgia", "space_after": 0, "runs": [
-                ("Visit my poster ", 13.2, True, False, C_LIGHT_TEXT),
-                ("for halo-model equations, covariance tests, CIB deprojection, & FLAMINGO details!", 13.2, False, False, C_WHITE),
-            ]},
-        ],
-        valign=MSO_ANCHOR.MIDDLE,
     )
     add_textbox(
-        s2, 9.45, 6.52, 3.55, 0.90,
+        s2, 9.55, 6.26, 3.37, 1.02,
         [
-            {"font": "Courier New", "align": PP_ALIGN.RIGHT, "space_after": 2, "runs": [("github.com/licongxu/flamingo_mock_analysis", 10.5, False, False, C_LIGHT_TEXT)]},
-            {"font": "Courier New", "align": PP_ALIGN.RIGHT, "space_after": 3, "runs": [("lx256@cam.ac.uk", 11.5, False, False, C_LIGHT_TEXT)]},
-            {"font": "Arial", "align": PP_ALIGN.RIGHT, "space_after": 0, "runs": [("2 / 2", 12.5, True, False, C_WHITE)]},
+            {"font": "Courier New", "align": PP_ALIGN.RIGHT, "space_after": 2, "runs": [
+                ("github.com/licongxu/flamingo_mock_analysis", 10.5, False, False, C_SLIDE_SKY_SUB),
+            ]},
+            {"font": "Courier New", "align": PP_ALIGN.RIGHT, "space_after": 4, "runs": [
+                ("lx256@cam.ac.uk", 11.2, False, False, C_SLIDE_SKY_SUB),
+            ]},
+            {"font": "Arial", "align": PP_ALIGN.RIGHT, "space_after": 0, "runs": [
+                ("2 / 2", 13.0, True, False, C_WHITE),
+            ]},
         ],
-        valign=MSO_ANCHOR.MIDDLE,
     )
 
     out = SLIDES_DIR / "flash_talk.pptx"
